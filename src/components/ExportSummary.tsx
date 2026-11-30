@@ -79,19 +79,48 @@ export default function ExportSummary({poses,state,back,restart}:{
       const preset=import.meta.env.VITE_CLOUDINARY_PRESET?.trim();
 
       if(cloud&&preset){
-        const useZip=out.zip.size<=9.5*1024*1024;
-        const data=new FormData();
-        data.append('file',useZip?out.zip:out.photo,useZip?'bhinneka-kenangan.zip':'bhinneka-photostrip.png');
-        data.append('upload_preset',preset);
-        const endpoint=useZip?'raw':'image';
-        const r=await fetch(`https://api.cloudinary.com/v1_1/${cloud}/${endpoint}/upload`,{
-          method:'POST',
-          body:data
-        });
-        const result=await r.json();
-        if(!r.ok)throw new Error(result?.error?.message||'Gagal mengunggah ke cloud ('+r.status+').');
-        if(!result.secure_url)throw new Error('URL unduhan tidak ditemukan.');
-        setShare(result.secure_url);
+        const prefix=`https://res.cloudinary.com/${cloud}/`;
+        const uploadAsset=async(blob:Blob|undefined,filename:string,type:'image'|'video')=>{
+          if(!blob)return null;
+          try{
+            const data=new FormData();
+            data.append('file',blob,filename);
+            data.append('upload_preset',preset);
+            const r=await fetch(`https://api.cloudinary.com/v1_1/${cloud}/${type}/upload`,{
+              method:'POST',
+              body:data
+            });
+            if(!r.ok)return null;
+            const res=await r.json();
+            if(typeof res.secure_url==='string'&&res.secure_url.startsWith(prefix)){
+              return res.secure_url.slice(prefix.length);
+            }
+            return null;
+          }catch{
+            return null;
+          }
+        };
+
+        const [p,s,g,v,t]=await Promise.all([
+          uploadAsset(out.photo,'bhinneka-photostrip.png','image'),
+          uploadAsset(out.story,'bhinneka-instastory.png','image'),
+          uploadAsset(out.gif,'bhinneka.gif','image'),
+          uploadAsset(out.video,'video-frame.'+(out.video?videoExtension(out.video):'webm'),'video'),
+          uploadAsset(out.timelapse,'timelapse.'+(out.timelapse?videoExtension(out.timelapse):'webm'),'video')
+        ]);
+
+        if(!p&&!s&&!g&&!v&&!t){
+          throw new Error('Gagal mengunggah ke Cloudinary. Periksa koneksi internet dan pengaturan preset.');
+        }
+
+        const url=new URL(window.location.origin+'/');
+        url.searchParams.set('c',cloud);
+        if(p)url.searchParams.set('p',p);
+        if(s)url.searchParams.set('s',s);
+        if(g)url.searchParams.set('g',g);
+        if(v)url.searchParams.set('v',v);
+        if(t)url.searchParams.set('t',t);
+        setShare(url.href);
         return;
       }
 
@@ -224,7 +253,7 @@ export default function ExportSummary({poses,state,back,restart}:{
           <h2>Pindah ke ponselmu.</h2>
           <div className="qr-box">
             {share
-              ?<QRCodeSVG value={share} size={200} level="M" marginSize={4}/>
+              ?<QRCodeSVG value={share} size={210} level="L" marginSize={4}/>
               :<div className="offline-qr">
                 <Smartphone size={40}/>
                 <span>MODE OFFLINE</span>
@@ -234,7 +263,7 @@ export default function ExportSummary({poses,state,back,restart}:{
           </div>
           <p className="muted">
             {share
-              ?'Pindai kode QR ini dengan ponsel Anda untuk mengunduh hasil photobooth.'
+              ?'Pindai kode QR ini dengan ponsel Anda untuk melihat & mengunduh semua foto, GIF, dan video.'
               :'Unduh langsung di perangkat ini, atau unggah secara opsional untuk mendapatkan tautan QR.'
             }
           </p>
@@ -244,13 +273,13 @@ export default function ExportSummary({poses,state,back,restart}:{
                 {copied?<Check size={14}/>:<Copy size={14}/>}
                 {copied?'TERSALIN':'SALIN TAUTAN'}
               </button>
-              <a className="share-url" href={share} target="_blank" rel="noreferrer">{share}</a>
-              <p className="fine">Siapa pun yang memindai QR atau memiliki tautan dapat mengunduh hasil sesi ini.</p>
+              <a className="share-url" href={share} target="_blank" rel="noreferrer">Buka halaman unduhan ponsel</a>
+              <p className="fine">Siapa pun yang memindai QR atau memiliki tautan dapat mengunduh foto & video sesi ini.</p>
             </>
             :<>
               <button disabled={uploading} className="wide" onClick={upload}>
                 <UploadCloud size={14}/>
-                {uploading?'MENGUNGGAH…':'UNGGAH & BUAT QR'}
+                {uploading?'MENGUNGGAH FOTO & VIDEO…':'UNGGAH & BUAT QR'}
               </button>
               <p className="fine">
                 Dengan mengunggah, kamu menyetujui pengiriman foto dan klip ke server berbagi yang dikonfigurasi.
