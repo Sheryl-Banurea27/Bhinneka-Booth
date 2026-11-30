@@ -75,19 +75,21 @@ export default function ExportSummary({poses,state,back,restart}:{
     if(!out)return;
     setUploading(true);setShareError('');
     try{
-      const cloud=import.meta.env.VITE_CLOUDINARY_CLOUD;
-      const preset=import.meta.env.VITE_CLOUDINARY_PRESET;
+      const cloud=import.meta.env.VITE_CLOUDINARY_CLOUD?.trim();
+      const preset=import.meta.env.VITE_CLOUDINARY_PRESET?.trim();
 
       if(cloud&&preset){
+        const useZip=out.zip.size<=9.5*1024*1024;
         const data=new FormData();
-        data.append('file',out.zip,'bhinneka-kenangan.zip');
+        data.append('file',useZip?out.zip:out.photo,useZip?'bhinneka-kenangan.zip':'bhinneka-photostrip.png');
         data.append('upload_preset',preset);
-        const r=await fetch(`https://api.cloudinary.com/v1_1/${cloud}/raw/upload`,{
+        const endpoint=useZip?'raw':'image';
+        const r=await fetch(`https://api.cloudinary.com/v1_1/${cloud}/${endpoint}/upload`,{
           method:'POST',
           body:data
         });
-        if(!r.ok)throw new Error('Gagal mengunggah ke cloud ('+r.status+'). Periksa Cloud Name & Upload Preset.');
         const result=await r.json();
+        if(!r.ok)throw new Error(result?.error?.message||'Gagal mengunggah ke cloud ('+r.status+').');
         if(!result.secure_url)throw new Error('URL unduhan tidak ditemukan.');
         setShare(result.secure_url);
         return;
@@ -232,7 +234,7 @@ export default function ExportSummary({poses,state,back,restart}:{
           </div>
           <p className="muted">
             {share
-              ?'Pindai kode QR ini dengan ponsel Anda untuk mengunduh foto & video.'
+              ?'Pindai kode QR ini dengan ponsel Anda untuk mengunduh hasil photobooth.'
               :'Unduh langsung di perangkat ini, atau unggah secara opsional untuk mendapatkan tautan QR.'
             }
           </p>
@@ -243,7 +245,7 @@ export default function ExportSummary({poses,state,back,restart}:{
                 {copied?'TERSALIN':'SALIN TAUTAN'}
               </button>
               <a className="share-url" href={share} target="_blank" rel="noreferrer">{share}</a>
-              <p className="fine">Siapa pun yang memindai QR atau memiliki tautan dapat mengunduh paket.</p>
+              <p className="fine">Siapa pun yang memindai QR atau memiliki tautan dapat mengunduh hasil sesi ini.</p>
             </>
             :<>
               <button disabled={uploading} className="wide" onClick={upload}>
