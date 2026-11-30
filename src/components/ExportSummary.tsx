@@ -75,13 +75,31 @@ export default function ExportSummary({poses,state,back,restart}:{
     if(!out)return;
     setUploading(true);setShareError('');
     try{
+      const cloud=import.meta.env.VITE_CLOUDINARY_CLOUD;
+      const preset=import.meta.env.VITE_CLOUDINARY_PRESET;
+
+      if(cloud&&preset){
+        const data=new FormData();
+        data.append('file',out.zip,'bhinneka-kenangan.zip');
+        data.append('upload_preset',preset);
+        const r=await fetch(`https://api.cloudinary.com/v1_1/${cloud}/raw/upload`,{
+          method:'POST',
+          body:data
+        });
+        if(!r.ok)throw new Error('Gagal mengunggah ke cloud ('+r.status+'). Periksa Cloud Name & Upload Preset.');
+        const result=await r.json();
+        if(!result.secure_url)throw new Error('URL unduhan tidak ditemukan.');
+        setShare(result.secure_url);
+        return;
+      }
+
       const data=new FormData();
       data.append('package',out.zip,'bhinneka.zip');
       const api=import.meta.env.VITE_SHARE_API||'';
       const r=await fetch(api+'/api/sessions',{method:'POST',body:data});
       if(!r.ok)throw new Error(
         r.status===404
-          ?'Server berbagi belum berjalan. Jalankan npm run share atau deploy server opsional.'
+          ?'Server berbagi belum dikonfigurasi. Tambahkan VITE_CLOUDINARY_CLOUD dan VITE_CLOUDINARY_PRESET di Vercel.'
           :'Unggah gagal ('+r.status+').'
       );
       const result=await r.json();
@@ -225,7 +243,7 @@ export default function ExportSummary({poses,state,back,restart}:{
                 {copied?'TERSALIN':'SALIN TAUTAN'}
               </button>
               <a className="share-url" href={share} target="_blank" rel="noreferrer">{share}</a>
-              <p className="fine">Tautan berlaku 24 jam. Siapa pun yang memiliki tautan dapat mengunduh paket.</p>
+              <p className="fine">Siapa pun yang memindai QR atau memiliki tautan dapat mengunduh paket.</p>
             </>
             :<>
               <button disabled={uploading} className="wide" onClick={upload}>
