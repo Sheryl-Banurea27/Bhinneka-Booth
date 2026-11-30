@@ -1,0 +1,20 @@
+import express from 'express';
+import multer from 'multer';
+import {randomBytes} from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const app=express(),port=Number(process.env.PORT||8787),dir=path.resolve('server/storage'),ttl=24*60*60*1000;
+await fs.mkdir(dir,{recursive:true});
+app.disable('x-powered-by');
+app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');next()});
+const upload=multer({dest:dir,limits:{fileSize:150*1024*1024,files:1},fileFilter:(_req,file,cb)=>cb(null,file.originalname.endsWith('.zip'))});
+const limits=new Map();
+app.post('/api/sessions',(req,res,next)=>{const key=req.ip,now=Date.now(),prev=limits.get(key)||[];const recent=prev.filter(t=>now-t<3600000);if(recent.length>=10)return res.status(429).json({error:'Batas 10 unggahan per jam tercapai'});recent.push(now);limits.set(key,recent);next()},upload.single('package'),async(req,res,next)=>{try{if(!req.file)return res.status(400).json({error:'Paket ZIP diperlukan'});const id=randomBytes(24).toString('hex');await fs.rename(req.file.path,path.join(dir,id+'.zip'));res.json({url:'/summary/'+id,expiresAt:new Date(Date.now()+ttl).toISOString()})}catch(e){next(e)}});
+async function exists(id){if(!/^[a-f0-9]{48}$/.test(id))return false;try{const stat=await fs.stat(path.join(dir,id+'.zip'));return Date.now()-stat.mtimeMs<ttl}catch{return false}}
+app.get('/summary/:id',async(req,res)=>{if(!await exists(req.params.id))return res.status(404).send('Paket tidak ditemukan atau sudah kedaluwarsa.');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'");res.type('html').send(`<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kenangan Bhinneka Booth</title><style>body{background:#101313;color:#f3edde;font:16px system-ui;max-width:520px;margin:14vh auto;padding:24px}small{color:#d4af37;letter-spacing:3px}h1{font-size:42px}p{line-height:1.8;color:#b6b6ad}a{display:block;background:#d4af37;color:#161712;padding:20px;border-radius:12px;text-align:center;text-decoration:none;font-weight:bold}</style><small>BHINNEKA BOOTH</small><h1>Berbeda cerita.<br>Satu Nusantara.</h1><p>Foto, GIF dan video sesi ini berada dalam satu paket. Simpan sebelum tautan kedaluwarsa dalam 24 jam sejak diunggah.</p><a href="/files/${req.params.id}">UNDUH FOTO & VIDEO (ZIP)</a><p>Tautan ini bersifat rahasia berbasis kepemilikan tautan. Jangan sebarkan tanpa persetujuan orang di foto.</p></html>`)});
+app.get('/files/:id',async(req,res)=>{if(!await exists(req.params.id))return res.status(404).send('Paket kedaluwarsa');res.download(path.join(dir,req.params.id+'.zip'),'bhinneka-kenangan.zip')});
+app.use(express.static('dist'));
+app.get('*',(req,res)=>res.sendFile(path.resolve('dist/index.html')));
+app.use((err,req,res,next)=>{console.error(err.message);res.status(err.code==='LIMIT_FILE_SIZE'?413:500).json({error:'Permintaan gagal. Maksimum paket 150 MB.'})});
+const cleanup=async()=>{for(const name of await fs.readdir(dir)){const p=path.join(dir,name);try{const stat=await fs.stat(p);if(Date.now()-stat.mtimeMs>ttl)await fs.unlink(p)}catch{}}for(const [key,times]of limits){const fresh=times.filter(t=>Date.now()-t<3600000);if(fresh.length)limits.set(key,fresh);else limits.delete(key)}};
+setInterval(()=>void cleanup(),600000).unref();await cleanup();app.listen(port,'0.0.0.0',()=>console.log('Bhinneka share server berjalan di port '+port));

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+server/storage/
+.env.local
+*.tsbuildinfo
+
+bhinneka-backup-*
