@@ -80,7 +80,7 @@ export default function ExportSummary({poses,state,back,restart}:{
 
       if(cloud&&preset){
         const prefix=`https://res.cloudinary.com/${cloud}/`;
-        const uploadAsset=async(blob:Blob|undefined,filename:string,type:'image'|'video')=>{
+        const uploadAsset=async(blob:Blob|null|undefined,filename:string,type:'image'|'video')=>{
           if(!blob)return null;
           try{
             const data=new FormData();
