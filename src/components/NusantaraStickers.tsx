@@ -7,13 +7,30 @@ const customStickerFiles = import.meta.glob(
 ) as Record<string, string>;
 
 const presetStickerNames: Record<string, string> = {
-  '1': 'Kipas Batik',
-  '3': 'Bunga Nusantara',
-  '4': 'Kupu-Kupu Batik',
-  '5': 'Gunungan Wayang',
-  '6': 'Mega Mendung',
-  '7': 'Bunga Puspa',
-  '8': 'Burung Enggang',
+  /* file bernomor */
+  '1':  'Kipas Batik',
+  '3':  'Bunga Nusantara',
+  '4':  'Kupu-Kupu Batik',
+  '5':  'Gunungan Wayang',
+  '6':  'Mega Mendung',
+  '7':  'Bunga Puspa',
+  '8':  'Burung Enggang',
+  '13': 'Ornamen 13',
+  /* file bernama */
+  'bakiak':                   'Bakiak',
+  'bunga Raflesia':           'Bunga Raflesia',
+  'cendol':                   'Cendol',
+  'congklak':                 'Congklak',
+  'ketapel':                  'Ketapel',
+  'lato lato':                'Lato-Lato',
+  'lupis':                    'Lupis',
+  'monas':                    'Monas (Stiker)',
+  'onde mande':               'Onde Mande',
+  'pisang ijo':               'Pisang Ijo',
+  'tema':                     'Tema',
+  'tim bubur diaduk':         'Tim Bubur Diaduk',
+  'tim bubur tidak diaduk':   'Tim Bubur Tidak Diaduk',
+  'tumpeng':                  'Tumpeng',
 };
 
 const customStickerMap: Record<string, string> = {};
