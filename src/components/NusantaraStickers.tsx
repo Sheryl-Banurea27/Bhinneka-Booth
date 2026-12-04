@@ -18,7 +18,7 @@ const presetStickerNames: Record<string, string> = {
   '13': 'Ornamen 13',
   /* file bernama */
   'bakiak':                   'Bakiak',
-  'bunga Raflesia':           'Bunga Raflesia',
+  'bunga raflesia':           'Bunga Raflesia',
   'cendol':                   'Cendol',
   'congklak':                 'Congklak',
   'ketapel':                  'Ketapel',

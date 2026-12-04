@@ -3,8 +3,11 @@
  */
 
 import frameKami from '../assets/frames/frame-kami.png';
-import frame02 from '../assets/frames/frame02.png';
-import frame03 from '../assets/frames/frame03.png';
+import frame02   from '../assets/frames/frame02.png';
+import frame03   from '../assets/frames/frame03.png';
+import frame04   from '../assets/frames/frame04.png';
+import frame05   from '../assets/frames/frame05.png';
+import frame06   from '../assets/frames/frame06.png';
 import type {Frame} from '../types';
 
 export const categories = [
@@ -139,6 +142,72 @@ const CUSTOM_FRAMES: Omit<Frame,'id'>[] = [
         { x: 326, y: 389, w: 246, h: 201 }, // slot 4 — kanan tengah
         { x:  27, y: 618, w: 246, h: 202 }, // slot 5 — kiri bawah
         { x: 326, y: 618, w: 246, h: 202 }, // slot 6 — kanan bawah
+      ],
+    },
+  },
+
+  /* ── 4. Frame 04 (Strip 1×4) ───────────────────────────── */
+  {
+    name:     'Frame 04',
+    category: 'Bhinneka & Nasional',
+    bg:       '#151716',
+    ink:      '#F4DFAD',
+    accent:   '#D4AF37',
+    motif:    'kawung',
+    layout:   'strip4',
+    quote:    'Berbeda-beda Namun Tetap Satu Jua',
+    overlay:  frame04,
+    customGeometry: {
+      w: 600, h: 1800,
+      boxes: [
+        { x: 98, y:  340, w: 409, h: 271 },
+        { x: 98, y:  640, w: 409, h: 271 },
+        { x: 98, y:  940, w: 409, h: 271 },
+        { x: 98, y: 1239, w: 409, h: 271 },
+      ],
+    },
+  },
+
+  /* ── 5. Frame 05 (Strip 1×4) ───────────────────────────── */
+  {
+    name:     'Frame 05',
+    category: 'Bhinneka & Nasional',
+    bg:       '#151716',
+    ink:      '#F4DFAD',
+    accent:   '#D4AF37',
+    motif:    'kawung',
+    layout:   'strip4',
+    quote:    'Berbeda-beda Namun Tetap Satu Jua',
+    overlay:  frame05,
+    customGeometry: {
+      w: 600, h: 1800,
+      boxes: [
+        { x: 98, y:  340, w: 409, h: 271 },
+        { x: 98, y:  640, w: 409, h: 271 },
+        { x: 98, y:  940, w: 409, h: 271 },
+        { x: 98, y: 1239, w: 409, h: 271 },
+      ],
+    },
+  },
+
+  /* ── 6. Frame 06 (Strip 1×4) ───────────────────────────── */
+  {
+    name:     'Frame 06',
+    category: 'Bhinneka & Nasional',
+    bg:       '#151716',
+    ink:      '#F4DFAD',
+    accent:   '#D4AF37',
+    motif:    'kawung',
+    layout:   'strip4',
+    quote:    'Berbeda-beda Namun Tetap Satu Jua',
+    overlay:  frame06,
+    customGeometry: {
+      w: 600, h: 1800,
+      boxes: [
+        { x: 98, y:  340, w: 409, h: 271 },
+        { x: 98, y:  640, w: 409, h: 271 },
+        { x: 98, y:  940, w: 409, h: 271 },
+        { x: 98, y: 1239, w: 409, h: 271 },
       ],
     },
   },
